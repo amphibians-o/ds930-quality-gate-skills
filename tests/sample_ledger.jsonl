@@ -1,0 +1,3 @@
+{"id": "AP-A1", "ts": "2026-01-01T00:00:00+00:00", "unit": "u1", "trigger": "T1+T2", "diversion": "D4", "status": "diverted", "changed": true, "outcome": "resolved", "tokens_spent": 420}
+{"id": "AP-B2", "ts": "2026-01-01T00:10:00+00:00", "unit": "u2", "trigger": "T3", "diversion": "D5", "status": "diverted", "changed": true, "tokens_spent": 380}
+{"id": "AP-A1", "ts": "2026-01-01T00:20:00+00:00", "unit": "u3", "trigger": "T2", "diversion": "D1", "status": "no_incident"}

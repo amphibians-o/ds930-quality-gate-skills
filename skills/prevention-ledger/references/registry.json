@@ -1,0 +1,439 @@
+{
+ "version": "0.3.0",
+ "updated": "2026-12-17",
+ "params": {
+  "c_sec": 5.0,
+  "L_sec": 120.0,
+  "fa": 0.02,
+  "c_fp_sec": 20.0,
+  "promote_after_units": 10,
+  "trial_min_hits": 3,
+  "retire_after_zero_units": 200
+ },
+ "triggers": {
+  "T1": {
+   "kind": "manual",
+   "desc": "新規の事実・数値・引用がNターン連続で0",
+   "params": {
+    "n_turns": 3
+   }
+  },
+  "T2": {
+   "kind": "regex_any",
+   "desc": "同じ結論の言い換えがN回以上",
+   "params": {
+    "n_repeat": 3,
+    "patterns": [
+     "要するに.{0,12}だから"
+    ]
+   }
+  },
+  "T3": {
+   "kind": "regex_any",
+   "desc": "選択肢がN個以下のまま",
+   "params": {
+    "max_options": 2,
+    "patterns": [
+     "やるかやらないか",
+     "他に選択肢はない",
+     "二択"
+    ]
+   }
+  },
+  "T4": {
+   "kind": "regex_any",
+   "desc": "合格基準の文面が前回と変わる",
+   "params": {
+    "window": 2,
+    "patterns": [
+     "合格条件(を|は).{0,12}変える",
+     "基準を.{0,8}変える"
+    ]
+   }
+  },
+  "T5": {
+   "kind": "regex_any",
+   "desc": "思考停止句",
+   "params": {
+    "phrases": [
+     "一般的に",
+     "常識",
+     "ありえない",
+     "言うまでもない",
+     "もう十分",
+     "検討不要"
+    ]
+   }
+  },
+  "T6": {
+   "kind": "regex_any",
+   "desc": "既投入を継続理由にする",
+   "params": {
+    "patterns": [
+     "ここまで.{0,10}(使った|来た|投じた)",
+     "もったいない",
+     "今更やめられない"
+    ]
+   }
+  },
+  "T7": {
+   "kind": "manual",
+   "desc": "反論なしで確信が上がる",
+   "params": {
+    "window": 3,
+    "patterns": [
+     "反証は探していない"
+    ]
+   }
+  },
+  "T8": {
+   "kind": "manual",
+   "desc": "保留がN回連続・期限なし",
+   "params": {
+    "n_defer": 2
+   }
+  },
+  "T9": {
+   "kind": "manual",
+   "desc": "推論トークンが基準比 R 超、または新規の事実なしが3ステップ連続",
+   "params": {
+    "token_ratio_soft": 2.0,
+    "novelty_zero_steps": 3,
+    "repeated_subgoal": 3
+   }
+  }
+ },
+ "diverters": {
+  "D1": "反例探し: 主張が偽になる具体例を1つ挙げ、それが成立しない条件を書く",
+  "D2": "鋼鉄化: 反対側の最強の主張を相手が同意する1文で書く",
+  "D3": "前提固定: 結論を支える前提を3つ挙げ、実物で真偽を確認",
+  "D4": "計測に接地: 2案を分ける観測を1つ定義し測る",
+  "D5": "選択肢拡張: 制約を1つ緩めた第3案を作る",
+  "D6": "期限付き保留: 判断者と期限を決めて保留",
+  "D7": "プレモーテム: すでに失敗した前提で、原因を3つ書き出す（prospective hindsight）"
+ },
+ "aps": [
+  {
+   "id": "AP-A1",
+   "name": "言い換え反芻",
+   "layer": "A",
+   "triggers": [
+    "T1",
+    "T2",
+    "T9"
+   ],
+   "diverters": [
+    "D4",
+    "D1",
+    "D7"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-A2",
+   "name": "結論先取り（循環論法）",
+   "layer": "A",
+   "triggers": [
+    "T2"
+   ],
+   "diverters": [
+    "D3"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-A3",
+   "name": "門前払い（思考停止句）",
+   "layer": "A",
+   "triggers": [
+    "T5"
+   ],
+   "diverters": [
+    "D1"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-A4",
+   "name": "保留の連鎖",
+   "layer": "A",
+   "triggers": [
+    "T8"
+   ],
+   "diverters": [
+    "D6",
+    "D5"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-A5",
+   "name": "手段の固定",
+   "layer": "A",
+   "triggers": [],
+   "diverters": [
+    "D5"
+   ],
+   "status": "trial",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-B1",
+   "name": "藁人形",
+   "layer": "B",
+   "triggers": [],
+   "diverters": [
+    "D2"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-B2",
+   "name": "誤った二分法",
+   "layer": "B",
+   "triggers": [
+    "T3"
+   ],
+   "diverters": [
+    "D5"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-B3",
+   "name": "基準の移動",
+   "layer": "B",
+   "triggers": [
+    "T4"
+   ],
+   "diverters": [
+    "D3"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-B4",
+   "name": "チェリー・ピッキング",
+   "layer": "B",
+   "triggers": [],
+   "diverters": [
+    "D1"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-B5",
+   "name": "権威・新しさ依存",
+   "layer": "B",
+   "triggers": [],
+   "diverters": [
+    "D4",
+    "D3"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-B6",
+   "name": "モート・アンド・ベイリー",
+   "layer": "B",
+   "triggers": [],
+   "diverters": [
+    "D3"
+   ],
+   "status": "trial",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-B7",
+   "name": "多数派・伝統依存",
+   "layer": "B",
+   "triggers": [],
+   "diverters": [
+    "D4"
+   ],
+   "status": "trial",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-B8",
+   "name": "因果の取り違え",
+   "layer": "B",
+   "triggers": [],
+   "diverters": [
+    "D4"
+   ],
+   "status": "trial",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-C1",
+   "name": "確証バイアス",
+   "layer": "C",
+   "triggers": [],
+   "diverters": [
+    "D1",
+    "D7"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-C2",
+   "name": "埋没費用",
+   "layer": "C",
+   "triggers": [
+    "T6"
+   ],
+   "diverters": [
+    "D3",
+    "D4"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-C3",
+   "name": "アンカリング",
+   "layer": "C",
+   "triggers": [],
+   "diverters": [
+    "D4"
+   ],
+   "status": "trial",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-C4",
+   "name": "利用可能性",
+   "layer": "C",
+   "triggers": [],
+   "diverters": [
+    "D4"
+   ],
+   "status": "trial",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-C5",
+   "name": "過信",
+   "layer": "C",
+   "triggers": [
+    "T7"
+   ],
+   "diverters": [
+    "D3",
+    "D7"
+   ],
+   "status": "trial",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-C6",
+   "name": "帰属の誤り",
+   "layer": "C",
+   "triggers": [],
+   "diverters": [
+    "D2"
+   ],
+   "status": "candidate",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-D1",
+   "name": "未計測の最適化",
+   "layer": "D",
+   "triggers": [],
+   "diverters": [
+    "D4"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-D2",
+   "name": "未指定生成",
+   "layer": "D",
+   "triggers": [],
+   "diverters": [
+    "D4"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-D3",
+   "name": "結果不明の再送",
+   "layer": "D",
+   "triggers": [],
+   "diverters": [
+    "D4"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-D4",
+   "name": "台帳の上書き・二重追記",
+   "layer": "D",
+   "triggers": [],
+   "diverters": [
+    "D3"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-D5",
+   "name": "完了済みの再掲",
+   "layer": "D",
+   "triggers": [],
+   "diverters": [
+    "D4"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-D6",
+   "name": "停止主体の言い換え",
+   "layer": "D",
+   "triggers": [],
+   "diverters": [
+    "D3"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-D7",
+   "name": "設定発明",
+   "layer": "D",
+   "triggers": [],
+   "diverters": [
+    "D4"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  },
+  {
+   "id": "AP-D8",
+   "name": "スキル未読の即興",
+   "layer": "D",
+   "triggers": [],
+   "diverters": [
+    "D3"
+   ],
+   "status": "promoted",
+   "created": "2026-12-17"
+  }
+ ]
+}

@@ -1,0 +1,134 @@
+{
+ "scenarios": [
+  {
+   "scenario": "clean_good_repo",
+   "rc": 0,
+   "failures": 0,
+   "failed_checks": [],
+   "expected_rc": 0,
+   "expected_fail_ids": [],
+   "matched": true
+  },
+  {
+   "scenario": "benign_near_miss",
+   "rc": 0,
+   "failures": 0,
+   "failed_checks": [],
+   "expected_rc": 0,
+   "expected_fail_ids": [],
+   "matched": true
+  },
+  {
+   "scenario": "degrade_long_agents_md",
+   "rc": 1,
+   "failures": 1,
+   "failed_checks": [
+    "agents_md"
+   ],
+   "expected_rc": 1,
+   "expected_fail_ids": [
+    "agents_md"
+   ],
+   "matched": true
+  },
+  {
+   "scenario": "degrade_hardcoded_secret",
+   "rc": 1,
+   "failures": 1,
+   "failed_checks": [
+    "secrets"
+   ],
+   "expected_rc": 1,
+   "expected_fail_ids": [
+    "secrets"
+   ],
+   "matched": true
+  },
+  {
+   "scenario": "degrade_danger_permission",
+   "rc": 1,
+   "failures": 1,
+   "failed_checks": [
+    "danger_flags"
+   ],
+   "expected_rc": 1,
+   "expected_fail_ids": [
+    "danger_flags"
+   ],
+   "matched": true
+  },
+  {
+   "scenario": "degrade_three_at_once",
+   "rc": 1,
+   "failures": 3,
+   "failed_checks": [
+    "agents_md",
+    "danger_flags",
+    "secrets"
+   ],
+   "expected_rc": 1,
+   "expected_fail_ids": [
+    "agents_md",
+    "secrets",
+    "danger_flags"
+   ],
+   "matched": true
+  },
+  {
+   "scenario": "restored_after_fix",
+   "rc": 0,
+   "failures": 0,
+   "failed_checks": [],
+   "expected_rc": 0,
+   "expected_fail_ids": [],
+   "matched": true
+  },
+  {
+   "scenario": "degrade_tests_removed_(warn_only)",
+   "rc": 0,
+   "failures": 0,
+   "failed_checks": [],
+   "expected_rc": 0,
+   "expected_fail_ids": [],
+   "matched": true
+  },
+  {
+   "scenario": "degrade_tests_removed_with_require_tests",
+   "rc": 1,
+   "failures": 1,
+   "failed_checks": [
+    "tests_present"
+   ],
+   "expected_rc": 1,
+   "expected_fail_ids": [
+    "tests_present"
+   ],
+   "matched": true
+  },
+  {
+   "scenario": "degrade_oversized_diff",
+   "rc": 1,
+   "failures": 1,
+   "failed_checks": [
+    "diff_size"
+   ],
+   "expected_rc": 1,
+   "expected_fail_ids": [
+    "diff_size"
+   ],
+   "matched": true
+  },
+  {
+   "scenario": "degrade_semantic_only_(miss)",
+   "rc": 0,
+   "failures": 0,
+   "failed_checks": [],
+   "expected_rc": 0,
+   "expected_fail_ids": [],
+   "matched": true
+  }
+ ],
+ "matched": 11,
+ "total": 11,
+ "unexpected_failures_on_clean": []
+}

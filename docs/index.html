@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>品質低下を止めるゲート — DS-930 スキルパック</title>
+<meta name="description" content="DS-930 の条項を決定論的なゲートと補助スキルに翻訳した Agent Skills パック。品質低下を、再現可能に止める。">
+<style>
+:root{--bg:#070b14;--card:#101a2e;--line:#1e2842;--ink:#e9eef8;--muted:#93a0ba;--gold:#d9b478}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#16203a 0,rgba(7,10,18,0) 60%),linear-gradient(180deg,#070b14,#0a0f1c);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic UI",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.85;letter-spacing:.01em}
+.wrap{max-width:980px;margin:0 auto;padding:44px 22px 70px}
+.kicker{display:inline-block;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+h1{margin:0;font-size:clamp(28px,4.4vw,46px);line-height:1.2;letter-spacing:.02em}
+.sub{color:#cbd5e8;font-size:clamp(14px,1.6vw,18px);margin:10px 0 0}
+.quote{margin:24px 0 6px;padding-left:16px;border-left:2px solid var(--gold);color:#dfe6f4;font-size:clamp(15px,1.7vw,19px)}
+p{color:#c4cee2}
+h2{font-size:clamp(17px,2vw,22px);margin:40px 0 8px}
+h2::before{content:"";display:inline-block;width:24px;height:1px;background:var(--gold);vertical-align:middle;margin-right:12px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:linear-gradient(180deg,var(--card),rgba(13,20,36,.6));border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:15px;letter-spacing:.04em}
+.card p{margin:0;font-size:13.5px;color:#aab6cd}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:#0c1424;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:13px;color:#dbe4f5}
+ul.facts{padding:0;list-style:none;display:grid;gap:8px;margin:10px 0}
+ul.facts li{position:relative;padding:11px 14px 11px 36px;border:1px solid var(--line);border-radius:11px;background:rgba(16,26,46,.45);color:#b7c2d8;font-size:13.5px}
+ul.facts li::before{content:"›";position:absolute;left:18px;color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);color:#c2cde0}
+th{color:#eef3fb;font-weight:600}
+.note{color:var(--muted);font-size:13px}
+a{color:#e9eef8;text-decoration:none;border-bottom:1px solid var(--gold)}
+.links{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:12px}
+.links a{display:block;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:rgba(16,26,46,.45);border-bottom:1px solid var(--line)}
+.links a b{display:block;color:#f2f6fd}
+.links a span{color:var(--muted);font-size:12.5px}
+footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px 16px}
+</style>
+</head>
+<body><div class="wrap">
+  <span class="kicker">ds-930 · quality gate skills</span>
+  <h1>品質低下を止めるゲート</h1>
+  <p class="sub">DS-930 の条項を、決定論的な検査（exit 1 ＝停止条件）と、条項で拾えない推論のための補助スキルに翻訳したパック。</p>
+  <p class="quote">品質を上げる装置ではない。既知の劣化を、再現可能に止める。</p>
+
+  <h2>何をするものか</h2>
+  <p>品質低下を「不変条件の破れ」として扱い、破れがあれば終了コード 1 を返すゲートを置く。判定に LLM を使わないので、生成側の自己承認や報酬ハッキングが入らない。</p>
+  <div class="grid">
+    <div class="card"><h3>決定論的</h3><p>同じ入力から同じ結果。再現でき、記録でき、争える。</p></div>
+    <div class="card"><h3>停止条件</h3><p>助言ではなく exit 1。CI・フック・手順がそこで止まる。</p></div>
+    <div class="card"><h3>生成側の外</h3><p>閾値と検査は成果物を作る側の権限の外に置く。</p></div>
+    <div class="card"><h3>自己検証</h3><p>劣化を注入した合成リポジトリで、検出と誤検知の両方を確かめる。</p></div>
+  </div>
+
+  <h2>検査する不変条件（参考実装）</h2>
+  <table>
+    <tr><th>不変条件</th><th>破れの意味</th><th>検査</th></tr>
+    <tr><td>AGENTS.md は 200 行未満（目安）</td><td>指示が長大になり守られにくくなる</td><td><code>agents_md</code></td></tr>
+    <tr><td>秘密情報をリポジトリに書かない</td><td>認証情報の漏えい</td><td><code>secrets</code></td></tr>
+    <tr><td>テストファイルがある（任意で必須化）</td><td>変更の検証手段が消えた</td><td><code>tests_present</code></td></tr>
+    <tr><td>危険な権限モードを使わない</td><td>確認・制限の全面省略</td><td><code>danger_flags</code></td></tr>
+    <tr><td>1 回の変更が閾値以下（10 ファイル / 300 行）</td><td>レビューが追いつかない規模</td><td><code>diff_size</code></td></tr>
+  </table>
+  <p class="note">これらはデジタル庁 DS-930「AI 駆動開発実践ガイドブック」v1.0（2026-12-17、Informative）の節（§2.1、§1.5.1、§2.3.1、§1.6.3、§2.4）を要約して対応づけたもの。原文の再配布ではない。公式見解でも承認でもない。</p>
+
+  <h2>使い方</h2>
+  <pre>git clone https://github.com/amphibians-o/ds930-quality-gate-skills.git
+python3 skills/ds930-conformance-map/scripts/ds930_gate.py &lt;repo&gt;
+# exit 1 = 失敗あり。テスト欠落も失敗にしたいとき:
+python3 skills/ds930-conformance-map/scripts/ds930_gate.py &lt;repo&gt; --require-tests
+# 自分の検査:
+python3 tests/run_checks.py
+python3 tests/gate_degradation_test.py</pre>
+
+  <h2>検証の実測</h2>
+  <ul class="facts">
+    <li>劣化の注入テスト 11 シナリオ：清浄リポジトリ 0 失敗、良性の紛らわしい文字列 0 失敗（誤検知 0）。</li>
+    <li>検出：AGENTS.md 行数・秘密・危険権限・複合 3 件・過大差分・<code>--require-tests</code> 時のテスト欠落。</li>
+    <li>未検出（既知の範囲外）：アサーションのないテスト・例外の握り潰し・存在しない import など意味的劣化。</li>
+    <li>補助スキル prevention-ledger は、条文で拾えない推論の反パターン用。ベースラインと同点のため、ゲートの主役にしない。</li>
+  </ul>
+
+  <h2>読む・使う</h2>
+  <div class="links">
+    <a href="https://github.com/amphibians-o/ds930-quality-gate-skills"><b>GitHub リポジトリ ↗</b><span>skills / scripts / tests</span></a>
+    <a href="https://github.com/amphibians-o/ds930-quality-gate-skills/blob/main/docs/rationale.md"><b>理屈（rationale）↗</b><span>なぜゲートになるか、限界</span></a>
+    <a href="https://github.com/amphibians-o/ds930-quality-gate-skills/blob/main/ACKNOWLEDGEMENTS.md"><b>謝辞・出典 ↗</b><span>DS-930 / Wikipedia / 文献</span></a>
+    <a href="https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/e2a06143-ed29-4f1d-9c31-0f06fca67afc/d6556305/20261217_resources_standard_guidelines_guideline_01.pdf"><b>DS-930 原典（PDF）↗</b><span>デジタル庁 2026-12-17</span></a>
+  </div>
+
+  <footer>
+    <span>MIT License</span><span>·</span><span>© 2026 Yuriaka</span><span>·</span>
+    <a href="https://github.com/amphibians-o/ds930-quality-gate-skills">github.com/amphibians-o/ds930-quality-gate-skills</a>
+  </footer>
+</div></body></html>
