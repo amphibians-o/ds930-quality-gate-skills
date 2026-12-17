@@ -25,7 +25,7 @@
 | `skills/prevention-ledger/references/fixtures.json` | 14件のテスト用思考ログ（陽性8・対照6） |
 | `skills/prevention-ledger/scripts/` | `registry_check.py` / `trigger_scan.py` / `ledger_stats.py` |
 | `tests/run_checks.py` | オフライン自己検査 |
-| `tests/gate_degradation_test.py` | 品質低下を注入してゲートを試験（11シナリオ） |
+| `tests/gate_degradation_test.py` | 品質低下を注入してゲートを試験（12シナリオ） |
 | `docs/rationale.md` | なぜ品質低下を止めるゲートとして使えるかの理屈・限界 |
 | `ACKNOWLEDGEMENTS.md` | 謝辞・出典・ライセンス（DS-930・Wikipedia・研究文献） |
 
@@ -46,6 +46,12 @@
    `prevention-ledger` を使う: トリガ T1–T9 → AP → 別経路 D1–D7 → 台帳へ1行。
    台帳スキーマと学習ループ（candidate → trial → promoted / retired）は同 `SKILL.md`。
 
+## 導入は条件付き（オンデマンド・常用しない）
+
+- **既定は呼ばない。** 呼ぶのは、本人が名指ししたとき／DS-930 や品質低下ゲートの点検を依頼されたとき／公開・マージ前の点検を依頼されたとき／ゲートの変更を頼まれたときだけ。
+- 毎ターンの自己点検、通常の制作・執筆・コーディング、自動の定期実行には使わない（性能低下・スロップのリスクを避ける）。
+- **スロップ停止（2回で方向転換）**: 呼び出しごとに changed（結論が変わったか）・caught（止めた劣化）・cost を1行残す。同じ用途で2回続けて changed=false または caught=0 なら止めて本人に報告し、別方向（テスト追加・人手チェック・別スキャナ・独立レビュー）へ切り替える。言い換えや復唱で出力が増えるなら1回でも止める。
+
 ## 証拠の状態（誇張しない）
 
 - フィクスチャ14件での比較（同一モデル）: スキル適用 8/8検知・0/6誤検知、
@@ -60,7 +66,7 @@
 
 ```bash
 python3 tests/run_checks.py            # pack 自体の自己検査
-python3 tests/gate_degradation_test.py # 品質低下の注入テスト（11シナリオ）
+python3 tests/gate_degradation_test.py # 品質低下の注入テスト（12シナリオ）
 ```
 
 - frontmatter 検証、registry 整合性、トリガ走査、台帳集計、ゲートの自己試験（良/悪リポジトリ）、

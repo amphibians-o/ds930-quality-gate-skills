@@ -165,6 +165,14 @@ def b_semantic(r):
 
 S.append(scenario("degrade_semantic_only_(miss)", b_semantic, 0, []))
 
+
+def b_no_agents(r):
+    base_repo(r)
+    os.remove(os.path.join(r, "AGENTS.md"))
+
+
+S.append(scenario("no_agents_md_warn_only", b_no_agents, 0, []))
+
 summary = {
     "scenarios": S,
     "matched": sum(1 for x in S if x["matched"]),

@@ -72,10 +72,11 @@ python3 skills/ds930-conformance-map/scripts/ds930_gate.py &lt;repo&gt; --requir
 # 自分の検査:
 python3 tests/run_checks.py
 python3 tests/gate_degradation_test.py</pre>
+  <p class="note">条件付き導入：常用しない。呼ぶのは依頼されたときだけ。同じ用途で2回続けて結論が変わらない（changed=false）／劣化を止めない（caught=0）なら、止めて別の手段へ切り替える。</p>
 
   <h2>検証の実測</h2>
   <ul class="facts">
-    <li>劣化の注入テスト 11 シナリオ：清浄リポジトリ 0 失敗、良性の紛らわしい文字列 0 失敗（誤検知 0）。</li>
+    <li>劣化の注入テスト 12 シナリオ：清浄リポジトリ 0 失敗、良性の紛らわしい文字列 0 失敗（誤検知 0）。</li>
     <li>検出：AGENTS.md 行数・秘密・危険権限・複合 3 件・過大差分・<code>--require-tests</code> 時のテスト欠落。</li>
     <li>未検出（既知の範囲外）：アサーションのないテスト・例外の握り潰し・存在しない import など意味的劣化。</li>
     <li>補助スキル prevention-ledger は、条文で拾えない推論の反パターン用。ベースラインと同点のため、ゲートの主役にしない。</li>

@@ -47,7 +47,7 @@ def walk_files(root):
 def check_agents_md(root, max_lines):
     p = os.path.join(root, "AGENTS.md")
     if not os.path.exists(p):
-        return {"id": "agents_md", "status": "warn", "detail": "AGENTS.md not found"},
+        return {"id": "agents_md", "status": "warn", "detail": "AGENTS.md not found"}
     n = sum(1 for _ in open(p, encoding="utf-8", errors="replace"))
     if n >= max_lines:
         return {"id": "agents_md", "status": "fail", "detail": f"AGENTS.md has {n} lines (limit {max_lines})"}

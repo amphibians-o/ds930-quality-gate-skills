@@ -126,9 +126,18 @@
    "expected_rc": 0,
    "expected_fail_ids": [],
    "matched": true
+  },
+  {
+   "scenario": "no_agents_md_warn_only",
+   "rc": 0,
+   "failures": 0,
+   "failed_checks": [],
+   "expected_rc": 0,
+   "expected_fail_ids": [],
+   "matched": true
   }
  ],
- "matched": 11,
- "total": 11,
+ "matched": 12,
+ "total": 12,
  "unexpected_failures_on_clean": []
 }
